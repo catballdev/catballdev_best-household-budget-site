@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HomeLedger — Household Budget Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-content">
+      <h1 class="app-title">HomeLedger</h1>
+      <nav class="app-nav" role="navigation" aria-label="Main navigation">
+        <a href="#/" class="nav-link" data-view="dashboard" aria-current="page">Dashboard</a>
+        <a href="#/transactions" class="nav-link" data-view="transactions">Transactions</a>
+        <a href="#/planner" class="nav-link" data-view="planner">Planner</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main" id="app-main" role="main">
+    <!-- Dashboard View -->
+    <section id="view-dashboard" class="view" aria-labelledby="dashboard-title">
+      <header class="view-header">
+        <h2 id="dashboard-title">Dashboard</h2>
+        <div class="month-selector">
+          <label for="month-select" class="visually-hidden">Select month</label>
+          <select id="month-select" aria-label="Select month"></select>
+        </div>
+      </header>
+
+      <div class="summary-cards" role="region" aria-label="Monthly summary">
+        <article class="card summary-card income">
+          <div class="card-icon" aria-hidden="true">⬆</div>
+          <div class="card-content">
+            <span class="card-label">Income</span>
+            <span class="card-value" id="summary-income">$0.00</span>
+          </div>
+        </article>
+        <article class="card summary-card spending">
+          <div class="card-icon" aria-hidden="true">⬇</div>
+          <div class="card-content">
+            <span class="card-label">Spending</span>
+            <span class="card-value" id="summary-spending">$0.00</span>
+          </div>
+        </article>
+        <article class="card summary-card balance">
+          <div class="card-icon" aria-hidden="true">⚖</div>
+          <div class="card-content">
+            <span class="card-label">Balance</span>
+            <span class="card-value" id="summary-balance">$0.00</span>
+          </div>
+        </article>
+        <article class="card summary-card savings-rate">
+          <div class="card-icon" aria-hidden="true">💰</div>
+          <div class="card-content">
+            <span class="card-label">Savings Rate</span>
+            <span class="card-value" id="summary-savings-rate">0%</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="dashboard-grid">
+        <section class="card chart-card" aria-labelledby="spending-chart-title">
+          <h3 id="spending-chart-title" class="card-title">Spending by Category</h3>
+          <div class="chart-wrapper">
+            <canvas id="spending-bar-chart" aria-label="Bar chart showing spending by category for the current month"></canvas>
+            <div id="spending-chart-empty" class="chart-empty" hidden>No spending data for this month</div>
+          </div>
+          <div id="spending-legend" class="chart-legend" aria-label="Category legend"></div>
+        </section>
+
+        <section class="card chart-card" aria-labelledby="balance-chart-title">
+          <h3 id="balance-chart-title" class="card-title">6-Month Balance Trend</h3>
+          <div class="chart-wrapper">
+            <canvas id="balance-line-chart" aria-label="Line chart showing balance trend over the last 6 months"></canvas>
+            <div id="balance-chart-empty" class="chart-empty" hidden>Insufficient history for trend</div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card budget-card" aria-labelledby="budget-title">
+        <h3 id="budget-title" class="card-title">Budget Progress</h3>
+        <div id="budget-bars" class="budget-bars" role="list" aria-label="Budget progress by category"></div>
+        <p id="budget-empty" class="budget-empty" hidden>Set budget limits in the Planner to track progress</p>
+      </section>
+
+      <section class="card savings-goal-card" aria-labelledby="savings-goal-title">
+        <h3 id="savings-goal-title" class="card-title">Savings Goal</h3>
+        <div class="savings-goal-content">
+          <div class="savings-goal-info">
+            <label for="savings-goal-name">Goal Name</label>
+            <input type="text" id="savings-goal-name" placeholder="e.g., Emergency Fund" value="Emergency Fund">
+            <div class="savings-goal-inputs">
+              <div class="input-group">
+                <label for="savings-goal-target">Target Amount</label>
+                <input type="number" id="savings-goal-target" min="0" step="100" value="10000" aria-label="Target savings amount">
+              </div>
+              <div class="input-group">
+                <label for="savings-goal-current">Current Saved</label>
+                <input type="number" id="savings-goal-current" min="0" step="100" value="3500" aria-label="Current savings amount">
+              </div>
+            </div>
+          </div>
+          <div class="savings-goal-progress" role="progressbar" aria-valuenow="35" aria-valuemin="0" aria-valuemax="100" aria-label="Savings goal progress">
+            <canvas id="savings-progress-ring" aria-hidden="true"></canvas>
+            <div class="savings-progress-text">
+              <span class="savings-percentage" id="savings-percentage">35%</span>
+              <span class="savings-amount" id="savings-amount">$3,500 / $10,000</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Transactions View -->
+    <section id="view-transactions" class="view" aria-labelledby="transactions-title" hidden>
+      <header class="view-header">
+        <h2 id="transactions-title">Transactions</h2>
+        <button type="button" id="reset-sample-btn" class="btn btn-secondary">Reset Sample Data</button>
+      </header>
+
+      <section class="card transaction-form-card" aria-labelledby="add-transaction-title">
+        <h3 id="add-transaction-title" class="card-title">Add Transaction</h3>
+        <form id="transaction-form" class="transaction-form" novalidate>
+          <div class="form-row">
+            <div class="input-group">
+              <label for="txn-date">Date</label>
+              <input type="date" id="txn-date" required>
+            </div>
+            <div class="input-group">
+              <label for="txn-type">Type</label>
+              <select id="txn-type" required>
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="input-group">
+              <label for="txn-description">Description</label>
+              <input type="text" id="txn-description" placeholder="e.g., Grocery shopping" required maxlength="100">
+            </div>
+            <div class="input-group">
+              <label for="txn-category">Category</label>
+              <select id="txn-category" required></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="input-group">
+              <label for="txn-amount">Amount</label>
+              <input type="number" id="txn-amount" min="0.01" step="0.01" placeholder="0.00" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Add Transaction</button>
+        </form>
+      </section>
+
+      <section class="card transaction-table-card" aria-labelledby="transactions-list-title">
+        <div class="table-header">
+          <h3 id="transactions-list-title" class="card-title">All Transactions</h3>
+          <div class="filter-group">
+            <label for="category-filter" class="visually-hidden">Filter by category</label>
+            <select id="category-filter" aria-label="Filter transactions by category">
+              <option value="">All Categories</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table id="transactions-table" class="transactions-table" aria-describedby="transactions-list-title">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Description</th>
+                <th scope="col">Category</th>
+                <th scope="col">Type</th>
+                <th scope="col">Amount</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="transactions-body"></tbody>
+          </table>
+          <div id="transactions-empty" class="table-empty" hidden>No transactions found. Add one above or reset sample data.</div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Planner View -->
+    <section id="view-planner" class="view" aria-labelledby="planner-title" hidden>
+      <header class="view-header">
+        <h2 id="planner-title">Planner</h2>
+        <div class="month-selector">
+          <label for="planner-month-select" class="visually-hidden">Select month for budget planning</label>
+          <select id="planner-month-select" aria-label="Select month for budget planning"></select>
+        </div>
+      </header>
+
+      <section class="card budget-planner-card" aria-labelledby="budget-limits-title">
+        <h3 id="budget-limits-title" class="card-title">Monthly Budget Limits</h3>
+        <p class="card-subtitle">Set spending limits per category. These drive the budget progress bars on the Dashboard.</p>
+        <form id="budget-form" class="budget-form">
+          <div id="budget-inputs" class="budget-inputs"></div>
+          <button type="submit" class="btn btn-primary">Save Budget Limits</button>
+        </form>
+      </section>
+
+      <section class="card yearly-overview-card" aria-labelledby="yearly-title">
+        <h3 id="yearly-title" class="card-title">Yearly Overview</h3>
+        <div class="table-wrapper">
+          <table id="yearly-table" class="yearly-table" aria-describedby="yearly-title">
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Income</th>
+                <th scope="col">Spending</th>
+                <th scope="col">Net</th>
+              </tr>
+            </thead>
+            <tbody id="yearly-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>HomeLedger — Household Budget Studio</p>
+  </footer>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
