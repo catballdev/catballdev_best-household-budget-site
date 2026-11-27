@@ -60,5 +60,5 @@ createServer((request, response) => {
   });
   createReadStream(file).pipe(response);
 }).listen(port, '127.0.0.1', () => {
-  console.log(`app/ is on http://localhost:${port}`);
+  console.error(`app/ served at http://localhost:${port} from ${root}`);
 });
