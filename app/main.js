@@ -507,6 +507,14 @@ function renderTransactions() {
   const tbody = $('#transactions-body');
   const empty = $('#transactions-empty');
 
+  // Monthly summary for transactions view
+  const totals = getMonthlyTotals();
+  $('#transactions-income').textContent = `+${formatCurrency(totals.income)}`;
+  $('#transactions-spending').textContent = `-${formatCurrency(totals.spending)}`;
+  const netClass = totals.balance >= 0 ? '' : 'negative';
+  $('#transactions-net').textContent = `${totals.balance >= 0 ? '+' : ''}${formatCurrency(totals.balance)}`;
+  $('#transactions-net').classList.toggle('negative', totals.balance < 0);
+
   // Populate category filter
   const categories = [...new Set(state.transactions.map(t => t.category))];
   const filterSelect = $('#category-filter');
@@ -673,6 +681,12 @@ function handleSavingsGoalChange(e) {
   renderDashboard();
 }
 
+function initSavingsGoalInputs() {
+  $('#savings-goal-name').value = state.savingsGoal.name;
+  $('#savings-goal-target').value = state.savingsGoal.target;
+  $('#savings-goal-current').value = state.savingsGoal.current;
+}
+
 // --- Routing ---
 function showView(view) {
   $$('.view').forEach(v => v.hidden = true);
@@ -721,6 +735,7 @@ function init() {
   loadState();
   initMonthSelects();
   initCategorySelects();
+  initSavingsGoalInputs();
   $('#txn-date').valueAsDate = new Date();
 
   // Event listeners
@@ -731,9 +746,9 @@ function init() {
   $('#budget-form').addEventListener('submit', handleBudgetSubmit);
   $('#month-select').addEventListener('change', handleMonthChange);
   $('#planner-month-select').addEventListener('change', handlePlannerMonthChange);
-  $('#savings-goal-name').addEventListener('change', handleSavingsGoalChange);
-  $('#savings-goal-target').addEventListener('change', handleSavingsGoalChange);
-  $('#savings-goal-current').addEventListener('change', handleSavingsGoalChange);
+  $('#savings-goal-name').addEventListener('input', handleSavingsGoalChange);
+  $('#savings-goal-target').addEventListener('input', handleSavingsGoalChange);
+  $('#savings-goal-current').addEventListener('input', handleSavingsGoalChange);
 
   // Hash routing
   window.addEventListener('hashchange', handleHashChange);

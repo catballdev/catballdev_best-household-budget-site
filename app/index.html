@@ -90,15 +90,15 @@
         <div class="savings-goal-content">
           <div class="savings-goal-info">
             <label for="savings-goal-name">Goal Name</label>
-            <input type="text" id="savings-goal-name" placeholder="e.g., Emergency Fund" value="Emergency Fund">
+            <input type="text" id="savings-goal-name" placeholder="e.g., Emergency Fund">
             <div class="savings-goal-inputs">
               <div class="input-group">
                 <label for="savings-goal-target">Target Amount</label>
-                <input type="number" id="savings-goal-target" min="0" step="100" value="10000" aria-label="Target savings amount">
+                <input type="number" id="savings-goal-target" min="0" step="100" aria-label="Target savings amount">
               </div>
               <div class="input-group">
                 <label for="savings-goal-current">Current Saved</label>
-                <input type="number" id="savings-goal-current" min="0" step="100" value="3500" aria-label="Current savings amount">
+                <input type="number" id="savings-goal-current" min="0" step="100" aria-label="Current savings amount">
               </div>
             </div>
           </div>
@@ -119,6 +119,22 @@
         <h2 id="transactions-title">Transactions</h2>
         <button type="button" id="reset-sample-btn" class="btn btn-secondary">Reset Sample Data</button>
       </header>
+
+      <section class="card summary-card transactions-summary" aria-labelledby="month-summary-title">
+        <h3 id="month-summary-title" class="card-title">Monthly Summary</h3>
+        <div class="summary-row">
+          <span class="summary-label">Income</span>
+          <span class="summary-value" id="transactions-income">+$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Spending</span>
+          <span class="summary-value" id="transactions-spending">-$0.00</span>
+        </div>
+        <div class="summary-row summary-net">
+          <span class="summary-label">Net</span>
+          <span class="summary-value" id="transactions-net">$0.00</span>
+        </div>
+      </section>
 
       <section class="card transaction-form-card" aria-labelledby="add-transaction-title">
         <h3 id="add-transaction-title" class="card-title">Add Transaction</h3>
